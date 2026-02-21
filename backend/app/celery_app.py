@@ -19,5 +19,10 @@ celery_app.conf.update(
     result_serializer="json",
     timezone="UTC",
     enable_utc=True,
-    beat_schedule={},
+    beat_schedule={
+        "check-sla-breaches": {
+            "task": "sla.check_breaches",
+            "schedule": 60.0,  # Every minute
+        },
+    },
 )

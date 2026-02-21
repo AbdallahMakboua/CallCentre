@@ -3,8 +3,8 @@
 > **Auto-updated by Orchestrator after each task. Used for resume across sessions.**
 
 ## Current Status
-LAST COMPLETED: TASK 1.4 — Tenant Management API
-NEXT TASK: TASK 2.1 — Ticket Models & CRUD
+LAST COMPLETED: TASK 2.2 — SLA Engine
+NEXT TASK: TASK 2.3 — Email Notifications
 PHASE: 2 — Core Tickets & SLA
 BLOCKED: NO
 
@@ -22,8 +22,8 @@ BLOCKED: NO
 - [x] TASK 1.4 — Tenant API | commit: fe8ef25 | 6 integration tests pass
 
 ### Phase 2 — Core Tickets & SLA
-- [ ] TASK 2.1 — Ticket CRUD
-- [ ] TASK 2.2 — SLA Engine
+- [x] TASK 2.1 — Ticket CRUD | commit: 991dbe1 | 20 tests pass
+- [x] TASK 2.2 — SLA Engine | commit: 1fb067b | Business hours + breach detection
 - [ ] TASK 2.3 — Notifications
 - [ ] TASK 2.4 — Dashboard
 
@@ -52,3 +52,4 @@ BLOCKED: NO
 ## Session Log
 - Session 1: Completed TASK 0.1 → TASK 1.2 (phase 0 + auth backend)
 - Session 2: Completed TASK 1.3 → TASK 1.4 (frontend shell + tenant API)
+- Session 3: Completed TASK 2.1 → TASK 2.2 (tickets + SLA engine)

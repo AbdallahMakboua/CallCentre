@@ -23,6 +23,21 @@ class Settings(BaseSettings):
     AWS_REGION: str = "us-east-1"
     S3_BUCKET: str = ""
     SES_FROM_EMAIL: str = "noreply@servicedesk.local"
+    SES_FROM_NAME: str = "ServiceDesk Support"
+    SES_REPLY_TO_EMAIL: str = ""
+    SES_CONFIGURATION_SET: str = ""
+    
+    # Email rate limiting (emails per minute)
+    EMAIL_RATE_LIMIT_PER_MINUTE: int = 50
+    EMAIL_RATE_LIMIT_BURST: int = 100
+    
+    # Email template settings
+    EMAIL_TEMPLATE_CACHE_TTL: int = 300  # 5 minutes
+    
+    # Notification settings
+    NOTIFICATION_BATCH_SIZE: int = 100
+    NOTIFICATION_MAX_RETRIES: int = 3
+    NOTIFICATION_RETRY_DELAY: int = 60  # seconds
 
     class Config:
         env_file = ".env"

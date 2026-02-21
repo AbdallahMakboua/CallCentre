@@ -24,5 +24,13 @@ celery_app.conf.update(
             "task": "sla.check_breaches",
             "schedule": 60.0,  # Every minute
         },
+        "cleanup-old-notifications": {
+            "task": "notifications.cleanup_old_notifications",
+            "schedule": 86400.0,  # Daily at midnight
+        },
+        "send-digest-emails": {
+            "task": "notifications.send_digest_emails",
+            "schedule": 86400.0,  # Daily digest emails
+        },
     },
 )

@@ -8,12 +8,8 @@ services:
       - "8000:8000"
     volumes:
       - ../../backend:/app
-    environment:
-      - DATABASE_URL=postgresql+asyncpg://servicedesk:servicedesk@postgres:5432/servicedesk
-      - REDIS_URL=redis://redis:6379/0
-      - SECRET_KEY=dev-secret-key-change-in-production
-      - ENVIRONMENT=development
-      - DEBUG=true
+    env_file:
+      - .env.dev
     depends_on:
       postgres:
         condition: service_healthy
@@ -33,17 +29,16 @@ services:
       context: ../..
       dockerfile: infra/docker/backend/Dockerfile
       target: dev
-    command: celery -A app.celery_app worker --loglevel=info
+    command: celery -A app.celery_app worker --loglevel=info --concurrency=2
     volumes:
       - ../../backend:/app
-    environment:
-      - DATABASE_URL=postgresql+asyncpg://servicedesk:servicedesk@postgres:5432/servicedesk
-      - REDIS_URL=redis://redis:6379/0
-      - SECRET_KEY=dev-secret-key-change-in-production
-      - ENVIRONMENT=development
+    env_file:
+      - .env.dev
     depends_on:
-      - redis
-      - postgres
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     networks:
       - servicedesk-net
 
@@ -55,13 +50,11 @@ services:
     command: celery -A app.celery_app beat --loglevel=info
     volumes:
       - ../../backend:/app
-    environment:
-      - DATABASE_URL=postgresql+asyncpg://servicedesk:servicedesk@postgres:5432/servicedesk
-      - REDIS_URL=redis://redis:6379/0
-      - SECRET_KEY=dev-secret-key-change-in-production
-      - ENVIRONMENT=development
+    env_file:
+      - .env.dev
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
     networks:
       - servicedesk-net
 
@@ -73,10 +66,11 @@ services:
     command: celery -A app.celery_app flower --port=5555
     ports:
       - "5555:5555"
-    environment:
-      - REDIS_URL=redis://redis:6379/0
+    env_file:
+      - .env.dev
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
     networks:
       - servicedesk-net
 

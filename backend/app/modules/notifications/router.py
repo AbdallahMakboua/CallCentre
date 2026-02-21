@@ -1,1 +1,3 @@
-"""Router for notifications module — stub."""
+from fastapi import APIRouter
+
+router = APIRouter(prefix="/notifications", tags=["notifications"])

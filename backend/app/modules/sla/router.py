@@ -1,1 +1,3 @@
-"""Router for sla module — stub."""
+from fastapi import APIRouter
+
+router = APIRouter(prefix="/sla", tags=["sla"])

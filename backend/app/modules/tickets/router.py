@@ -1,1 +1,3 @@
-"""Router for tickets module — stub."""
+from fastapi import APIRouter
+
+router = APIRouter(prefix="/tickets", tags=["tickets"])

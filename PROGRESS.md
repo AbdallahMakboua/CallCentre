@@ -3,23 +3,23 @@
 > **Auto-updated by Orchestrator after each task. Used for resume across sessions.**
 
 ## Current Status
-LAST COMPLETED: NONE
-NEXT TASK: TASK 0.1 — Initialize Git Repository & Project Structure
-PHASE: 0 — Repository & Environment Setup
+LAST COMPLETED: TASK 1.4 — Tenant Management API
+NEXT TASK: TASK 2.1 — Ticket Models & CRUD
+PHASE: 2 — Core Tickets & SLA
 BLOCKED: NO
 
 ## Completed Tasks
 
 ### Phase 0 — Setup
-- [ ] TASK 0.1 — Repo Structure
-- [ ] TASK 0.2 — Docker Dev
-- [ ] TASK 0.3 — CI Pipeline
+- [x] TASK 0.1 — Repo Structure | commit: 2ea6140
+- [x] TASK 0.2 — Docker Dev | commit: 0c93d0d
+- [x] TASK 0.3 — CI Pipeline | commit: 168f389
 
 ### Phase 1 — Foundation
-- [ ] TASK 1.1 — Database/RLS
-- [ ] TASK 1.2 — Auth Module
-- [ ] TASK 1.3 — Frontend Shell
-- [ ] TASK 1.4 — Tenant API
+- [x] TASK 1.1 — Database/RLS | commit: 1af2af6
+- [x] TASK 1.2 — Auth Module | commit: a2829f0 | Note: bcrypt<4.0 pin required
+- [x] TASK 1.3 — Frontend Shell | commit: 5f4bd27 | 34 tests pass, build 0 errors
+- [x] TASK 1.4 — Tenant API | commit: fe8ef25 | 6 integration tests pass
 
 ### Phase 2 — Core Tickets & SLA
 - [ ] TASK 2.1 — Ticket CRUD
@@ -50,3 +50,5 @@ BLOCKED: NO
 - [ ] 🧑 HUMAN — Production Launch
 
 ## Session Log
+- Session 1: Completed TASK 0.1 → TASK 1.2 (phase 0 + auth backend)
+- Session 2: Completed TASK 1.3 → TASK 1.4 (frontend shell + tenant API)

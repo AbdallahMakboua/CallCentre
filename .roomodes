@@ -18,8 +18,8 @@
       "groups": ["read", "edit", "command"],
       "customInstructions": "Read relevant plans/ doc before coding. Async everywhere. Type hints on all functions. Tests alongside code. Run pytest after writing tests. Ruff + black before commit. When done, report back to Orchestrator with files created and test results.",
       "apiConfiguration": {
-        "provider": "anthropic",
-        "modelId": "claude-sonnet-4-20250514"
+        "provider": "openrouter",
+        "modelId": "deepseek/deepseek-chat-v3-0324"
       }
     },
     {

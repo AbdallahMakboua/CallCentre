@@ -3,9 +3,9 @@
 > **Auto-updated by Orchestrator after each task. Used for resume across sessions.**
 
 ## Current Status
-LAST COMPLETED: TASK 2.2 — SLA Engine
-NEXT TASK: TASK 2.3 — Email Notifications
-PHASE: 2 — Core Tickets & SLA
+LAST COMPLETED: TASK 2.4 — Dashboard API & Frontend
+NEXT TASK: TASK 3.1 — Knowledge Base Module
+PHASE: 3 — AI Layer
 BLOCKED: NO
 
 ## Completed Tasks
@@ -17,15 +17,15 @@ BLOCKED: NO
 
 ### Phase 1 — Foundation
 - [x] TASK 1.1 — Database/RLS | commit: 1af2af6
-- [x] TASK 1.2 — Auth Module | commit: a2829f0 | Note: bcrypt<4.0 pin required
-- [x] TASK 1.3 — Frontend Shell | commit: 5f4bd27 | 34 tests pass, build 0 errors
-- [x] TASK 1.4 — Tenant API | commit: fe8ef25 | 6 integration tests pass
+- [x] TASK 1.2 — Auth Module | commit: a2829f0
+- [x] TASK 1.3 — Frontend Shell | commit: 5f4bd27
+- [x] TASK 1.4 — Tenant API | commit: fe8ef25
 
 ### Phase 2 — Core Tickets & SLA
-- [x] TASK 2.1 — Ticket CRUD | commit: 991dbe1 | 20 tests pass
-- [x] TASK 2.2 — SLA Engine | commit: 1fb067b | Business hours + breach detection
-- [ ] TASK 2.3 — Notifications
-- [ ] TASK 2.4 — Dashboard
+- [x] TASK 2.1 — Ticket CRUD | commit: 991dbe1
+- [x] TASK 2.2 — SLA Engine | commit: 1fb067b
+- [x] TASK 2.3 — Notifications | commit: 6a3e1f2
+- [x] TASK 2.4 — Dashboard | commit: b488444
 
 ### Phase 3 — AI Layer
 - [ ] TASK 3.1 — Knowledge Base
@@ -53,3 +53,4 @@ BLOCKED: NO
 - Session 1: Completed TASK 0.1 → TASK 1.2 (phase 0 + auth backend)
 - Session 2: Completed TASK 1.3 → TASK 1.4 (frontend shell + tenant API)
 - Session 3: Completed TASK 2.1 → TASK 2.2 (tickets + SLA engine)
+- Session 4: Completed TASK 2.3 → TASK 2.4 (notifications + dashboard)

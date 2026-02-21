@@ -1512,8 +1512,8 @@ git commit -m "feat(admin): admin portal with user management and WCAG 2.1 AA co
 > **3. Terraform State Backend (10 min)**
 > ```bash
 > # Create S3 bucket for Terraform state
-> aws s3 mb s3://servicedesk-terraform-state-YOURID --region us-east-1
-> aws s3api put-bucket-versioning --bucket servicedesk-terraform-state-YOURID --versioning-configuration Status=Enabled
+> aws s3 mb s3://assistova-terraform-state --region us-east-1
+> aws s3api put-bucket-versioning --bucket assistova-terraform-state --versioning-configuration Status=Enabled
 >
 > # Create DynamoDB table for state locking
 > aws dynamodb create-table \

@@ -1,0 +1,144 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/backend/Dockerfile
+      target: dev
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../../backend:/app
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://servicedesk:servicedesk@postgres:5432/servicedesk
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=dev-secret-key-change-in-production
+      - ENVIRONMENT=development
+      - DEBUG=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - servicedesk-net
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: infra/docker/backend/Dockerfile
+      target: dev
+    command: celery -A app.celery_app worker --loglevel=info
+    volumes:
+      - ../../backend:/app
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://servicedesk:servicedesk@postgres:5432/servicedesk
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=dev-secret-key-change-in-production
+      - ENVIRONMENT=development
+    depends_on:
+      - redis
+      - postgres
+    networks:
+      - servicedesk-net
+
+  beat:
+    build:
+      context: ../..
+      dockerfile: infra/docker/backend/Dockerfile
+      target: dev
+    command: celery -A app.celery_app beat --loglevel=info
+    volumes:
+      - ../../backend:/app
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://servicedesk:servicedesk@postgres:5432/servicedesk
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=dev-secret-key-change-in-production
+      - ENVIRONMENT=development
+    depends_on:
+      - redis
+    networks:
+      - servicedesk-net
+
+  flower:
+    build:
+      context: ../..
+      dockerfile: infra/docker/backend/Dockerfile
+      target: dev
+    command: celery -A app.celery_app flower --port=5555
+    ports:
+      - "5555:5555"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+    networks:
+      - servicedesk-net
+
+  frontend:
+    build:
+      context: ../..
+      dockerfile: infra/docker/frontend/Dockerfile
+      target: dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../../frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    networks:
+      - servicedesk-net
+
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=servicedesk
+      - POSTGRES_PASSWORD=servicedesk
+      - POSTGRES_DB=servicedesk
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U servicedesk -d servicedesk"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - servicedesk-net
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - servicedesk-net
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      - servicedesk-net
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  servicedesk-net:
+    driver: bridge

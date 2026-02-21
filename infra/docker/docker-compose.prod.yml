@@ -1,0 +1,8 @@
+# Production overrides - populated in TASK 0.2
+services:
+  api:
+    build:
+      target: prod
+  frontend:
+    build:
+      target: prod

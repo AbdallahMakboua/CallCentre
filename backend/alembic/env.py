@@ -11,6 +11,7 @@ from alembic import context
 # Import all models so Alembic can detect them
 from app.models.base import Base  # noqa: F401
 from app.modules.tenants.models import Tenant, TenantSettings  # noqa: F401
+from app.modules.auth.models import User  # noqa: F401
 
 # Alembic Config
 config = context.config

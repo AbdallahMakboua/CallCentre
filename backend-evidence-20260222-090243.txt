@@ -1,0 +1,251 @@
+=== docker ps ===
+NAME                IMAGE                    COMMAND                  SERVICE    CREATED         STATUS                   PORTS
+docker-api-1        docker-api               "/app/entrypoint.sh …"   api        2 minutes ago   Up 2 minutes (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+docker-beat-1       docker-beat              "/app/entrypoint.sh …"   beat       2 minutes ago   Up 2 minutes             
+docker-flower-1     docker-flower            "/app/entrypoint.sh …"   flower     2 minutes ago   Up 2 minutes             0.0.0.0:5555->5555/tcp, [::]:5555->5555/tcp
+docker-frontend-1   docker-frontend          "docker-entrypoint.s…"   frontend   2 minutes ago   Up 2 minutes             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+docker-mailhog-1    mailhog/mailhog:latest   "MailHog"                mailhog    2 minutes ago   Up 2 minutes             0.0.0.0:1025->1025/tcp, [::]:1025->1025/tcp, 0.0.0.0:8025->8025/tcp, [::]:8025->8025/tcp
+docker-postgres-1   postgres:16-alpine       "docker-entrypoint.s…"   postgres   2 minutes ago   Up 2 minutes (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+docker-redis-1      redis:7-alpine           "docker-entrypoint.s…"   redis      2 minutes ago   Up 2 minutes (healthy)   0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+docker-worker-1     docker-worker            "/app/entrypoint.sh …"   worker     2 minutes ago   Up 2 minutes             
+
+=== api logs (tail 300) ===
+api-1  | ===================================
+api-1  | Starting ServiceDesk Backend
+api-1  | ===================================
+api-1  | Waiting for database to be ready...
+api-1  | Running database migrations...
+api-1  | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+api-1  | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+api-1  | INFO  [alembic.runtime.migration] Running upgrade  -> 001_create_tenants, Create tenants and tenant_settings tables.
+api-1  | INFO  [alembic.runtime.migration] Running upgrade 001_create_tenants -> 002_enable_rls, Enable Row-Level Security on tenant-scoped tables.
+api-1  | INFO  [alembic.runtime.migration] Running upgrade 002_enable_rls -> 003_create_users, Create users table with RBAC role enum.
+api-1  | INFO  [alembic.runtime.migration] Running upgrade 003_create_users -> 004_create_tickets, Create tickets table with status state machine.
+api-1  | INFO  [alembic.runtime.migration] Running upgrade 004_create_tickets -> 005_create_sla, Create SLA policies and instances tables.
+api-1  | INFO  [alembic.runtime.migration] Running upgrade 005_create_sla -> 006_create_notifications, Create notifications tables
+api-1  | INFO  [alembic.runtime.migration] Running upgrade 006_create_notifications -> 007_create_kb, Create knowledge base tables with categories, articles, versions, and embeddings.
+api-1  | ✓ Migrations completed successfully
+api-1  | Starting application...
+api-1  | INFO:     Will watch for changes in these directories: ['/app']
+api-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-1  | INFO:     Started reloader process [1] using WatchFiles
+api-1  | Skipping router app.modules.notifications.router: cannot import name 'get_db' from 'app.database' (/app/app/database.py)
+api-1  | Skipping router app.modules.ai.router: cannot import name 'get_current_tenant_id' from 'app.dependencies' (/app/app/dependencies.py)
+api-1  | Skipping router app.modules.billing.router: Mapper Mapper[Subscription(subscriptions)] could not assemble any primary key columns for mapped table 'subscriptions'
+api-1  | INFO:     Started server process [18]
+api-1  | INFO:     Waiting for application startup.
+api-1  | INFO:     Application startup complete.
+api-1  | INFO:     127.0.0.1:48598 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:35510 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     192.168.65.1:57798 - "GET /openapi.json HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:49610 - "GET /health HTTP/1.1" 200 OK
+api-1  | 2026-02-22 05:01:38,432 INFO sqlalchemy.engine.Engine select pg_catalog.version()
+api-1  | 2026-02-22 05:01:38,432 INFO sqlalchemy.engine.Engine [raw sql] ()
+api-1  | 2026-02-22 05:01:38,442 INFO sqlalchemy.engine.Engine select current_schema()
+api-1  | 2026-02-22 05:01:38,443 INFO sqlalchemy.engine.Engine [raw sql] ()
+api-1  | 2026-02-22 05:01:38,443 INFO sqlalchemy.engine.Engine show standard_conforming_strings
+api-1  | 2026-02-22 05:01:38,443 INFO sqlalchemy.engine.Engine [raw sql] ()
+api-1  | 2026-02-22 05:01:38,444 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+api-1  | 2026-02-22 05:01:38,460 INFO sqlalchemy.engine.Engine SELECT tenants.slug 
+api-1  | FROM tenants 
+api-1  | WHERE tenants.slug = $1::VARCHAR AND tenants.deleted_at IS NULL
+api-1  | 2026-02-22 05:01:38,460 INFO sqlalchemy.engine.Engine [generated in 0.00013s] ('demo',)
+api-1  | 2026-02-22 05:01:38,466 INFO sqlalchemy.engine.Engine INSERT INTO tenants (name, slug, domain, logo_url, status, plan, id, deleted_at) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::tenant_status, $6::plan_tier, $7::UUID, $8::TIMESTAMP WITH TIME ZONE) RETURNING tenants.created_at, tenants.updated_at
+api-1  | 2026-02-22 05:01:38,466 INFO sqlalchemy.engine.Engine [generated in 0.00021s] ('Demo Tenant', 'demo', None, None, 'active', 'free', UUID('a5917ca2-040a-4a77-842a-b179f8cfa7bf'), None)
+api-1  | 2026-02-22 05:01:38,561 INFO sqlalchemy.engine.Engine INSERT INTO users (email, password_hash, first_name, last_name, role, is_active, last_login, id, tenant_id, deleted_at) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::user_role, $6::BOOLEAN, $7::TIMESTAMP WITH TIME ZONE, $8::UUID, $9::UUID, $10::TIMESTAMP WITH TIME ZONE) RETURNING users.created_at, users.updated_at
+api-1  | 2026-02-22 05:01:38,561 INFO sqlalchemy.engine.Engine [generated in 0.00015s] ('admin@test.com', '$argon2id$v=19$m=65536,t=3,p=4$K2UMwTgnBGBsLaWUUmrt/Q$iM1xNWKJj9aBYKjx8WGJ8YulPtsIVxrhQH7UX0oKk5E', 'Admin', 'User', 'admin', True, None, UUID('6dfa0f58-5436-4314-8fd8-bf723941a50d'), UUID('a5917ca2-040a-4a77-842a-b179f8cfa7bf'), None)
+api-1  | 2026-02-22 05:01:38,565 INFO sqlalchemy.engine.Engine INSERT INTO tenant_settings (tenant_id, timezone, business_hours, holidays, ai_enabled, ai_confidence_threshold, auto_close_hours, custom_fields, id) VALUES ($1::UUID, $2::VARCHAR, $3::JSONB, $4::JSONB, $5::BOOLEAN, $6::FLOAT, $7::INTEGER, $8::JSONB, $9::UUID) RETURNING tenant_settings.created_at, tenant_settings.updated_at
+api-1  | 2026-02-22 05:01:38,565 INFO sqlalchemy.engine.Engine [generated in 0.00014s] (UUID('a5917ca2-040a-4a77-842a-b179f8cfa7bf'), 'UTC', '{"mon": {"start": "09:00", "end": "17:00"}, "tue": {"start": "09:00", "end": "17:00"}, "wed": {"start": "09:00", "end": "17:00"}, "thu": {"start": "09:00", "end": "17:00"}, "fri": {"start": "09:00", "end": "17:00"}}', '[]', True, 0.75, 48, '{}', UUID('61ff10e3-280d-4f2a-ba60-89caab9817ab'))
+api-1  | 2026-02-22 05:01:38,566 INFO sqlalchemy.engine.Engine COMMIT
+api-1  | 2026-02-22 05:01:38,567 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+api-1  | 2026-02-22 05:01:38,568 INFO sqlalchemy.engine.Engine SELECT tenants.name, tenants.slug, tenants.domain, tenants.logo_url, tenants.status, tenants.plan, tenants.id, tenants.created_at, tenants.updated_at, tenants.deleted_at 
+api-1  | FROM tenants 
+api-1  | WHERE tenants.id = $1::UUID
+api-1  | 2026-02-22 05:01:38,568 INFO sqlalchemy.engine.Engine [generated in 0.00005s] (UUID('a5917ca2-040a-4a77-842a-b179f8cfa7bf'),)
+api-1  | 2026-02-22 05:01:38,570 INFO sqlalchemy.engine.Engine SELECT users.email, users.password_hash, users.first_name, users.last_name, users.role, users.is_active, users.last_login, users.id, users.tenant_id, users.created_at, users.updated_at, users.deleted_at 
+api-1  | FROM users 
+api-1  | WHERE users.id = $1::UUID
+api-1  | 2026-02-22 05:01:38,570 INFO sqlalchemy.engine.Engine [generated in 0.00005s] (UUID('6dfa0f58-5436-4314-8fd8-bf723941a50d'),)
+api-1  | 2026-02-22 05:01:38,571 INFO sqlalchemy.engine.Engine SELECT tenant_settings.tenant_id AS tenant_settings_tenant_id, tenant_settings.timezone AS tenant_settings_timezone, tenant_settings.business_hours AS tenant_settings_business_hours, tenant_settings.holidays AS tenant_settings_holidays, tenant_settings.ai_enabled AS tenant_settings_ai_enabled, tenant_settings.ai_confidence_threshold AS tenant_settings_ai_confidence_threshold, tenant_settings.auto_close_hours AS tenant_settings_auto_close_hours, tenant_settings.custom_fields AS tenant_settings_custom_fields, tenant_settings.id AS tenant_settings_id, tenant_settings.created_at AS tenant_settings_created_at, tenant_settings.updated_at AS tenant_settings_updated_at 
+api-1  | FROM tenant_settings 
+api-1  | WHERE $1::UUID = tenant_settings.tenant_id
+api-1  | 2026-02-22 05:01:38,571 INFO sqlalchemy.engine.Engine [generated in 0.00005s] (UUID('a5917ca2-040a-4a77-842a-b179f8cfa7bf'),)
+api-1  | 2026-02-22 05:01:38,571 INFO sqlalchemy.engine.Engine ROLLBACK
+api-1  | INFO:     192.168.65.1:34197 - "POST /api/v1/tenants/onboard HTTP/1.1" 500 Internal Server Error
+api-1  | ERROR:    Exception in ASGI application
+api-1  | Traceback (most recent call last):
+api-1  |   File "/usr/local/lib/python3.12/site-packages/uvicorn/protocols/http/httptools_impl.py", line 416, in run_asgi
+api-1  |     result = await app(  # type: ignore[func-returns-value]
+api-1  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+api-1  |     return await self.app(scope, receive, send)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/fastapi/applications.py", line 1134, in __call__
+api-1  |     await super().__call__(scope, receive, send)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/applications.py", line 107, in __call__
+api-1  |     await self.middleware_stack(scope, receive, send)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py", line 186, in __call__
+api-1  |     raise exc
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+api-1  |     await self.app(scope, receive, _send)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py", line 191, in __call__
+api-1  |     with recv_stream, send_stream, collapse_excgroups():
+api-1  |                                    ^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+api-1  |     self.gen.throw(value)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/_utils.py", line 87, in collapse_excgroups
+api-1  |     raise exc
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py", line 193, in __call__
+api-1  |     response = await self.dispatch_func(request, call_next)
+api-1  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/app/app/middleware/tenant.py", line 59, in dispatch
+api-1  |     return await call_next(request)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py", line 168, in call_next
+api-1  |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/middleware/base.py", line 144, in coro
+api-1  |     await self.app(scope, receive_or_disconnect, send_no_error)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/middleware/cors.py", line 87, in __call__
+api-1  |     await self.app(scope, receive, send)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+api-1  |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+api-1  |     raise exc
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+api-1  |     await app(scope, receive, sender)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+api-1  |     await self.app(scope, receive, send)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/routing.py", line 716, in __call__
+api-1  |     await self.middleware_stack(scope, receive, send)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/routing.py", line 736, in app
+api-1  |     await route.handle(scope, receive, send)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/routing.py", line 290, in handle
+api-1  |     await self.app(scope, receive, send)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/fastapi/routing.py", line 119, in app
+api-1  |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+api-1  |     raise exc
+api-1  |   File "/usr/local/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+api-1  |     await app(scope, receive, sender)
+api-1  |   File "/usr/local/lib/python3.12/site-packages/fastapi/routing.py", line 105, in app
+api-1  |     response = await f(request)
+api-1  |                ^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/fastapi/routing.py", line 424, in app
+api-1  |     raw_response = await run_endpoint_function(
+api-1  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/fastapi/routing.py", line 312, in run_endpoint_function
+api-1  |     return await dependant.call(**values)
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/app/app/modules/tenants/router.py", line 43, in onboard_tenant
+api-1  |     tenant=TenantResponse.model_validate(tenant),
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  |   File "/usr/local/lib/python3.12/site-packages/pydantic/main.py", line 716, in model_validate
+api-1  |     return cls.__pydantic_validator__.validate_python(
+api-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1  | pydantic_core._pydantic_core.ValidationError: 1 validation error for TenantResponse
+api-1  | settings
+api-1  |   Error extracting attribute: MissingGreenlet: greenlet_spawn has not been called; can't call await_only() here. Was IO attempted in an unexpected place? (Background on this error at: https://sqlalche.me/e/20/xd2s) [type=get_attribute_error, input_value=<app.modules.tenants.mode...bject at 0xffffb1743260>, input_type=Tenant]
+api-1  |     For further information visit https://errors.pydantic.dev/2.12/v/get_attribute_error
+api-1  | 2026-02-22 05:01:59,185 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+api-1  | 2026-02-22 05:01:59,187 INFO sqlalchemy.engine.Engine SELECT tenants.name, tenants.slug, tenants.domain, tenants.logo_url, tenants.status, tenants.plan, tenants.id, tenants.created_at, tenants.updated_at, tenants.deleted_at 
+api-1  | FROM tenants 
+api-1  | WHERE tenants.slug = $1::VARCHAR AND tenants.deleted_at IS NULL
+api-1  | 2026-02-22 05:01:59,187 INFO sqlalchemy.engine.Engine [generated in 0.00027s] ('demo',)
+api-1  | 2026-02-22 05:01:59,191 INFO sqlalchemy.engine.Engine SELECT users.email, users.password_hash, users.first_name, users.last_name, users.role, users.is_active, users.last_login, users.id, users.tenant_id, users.created_at, users.updated_at, users.deleted_at 
+api-1  | FROM users 
+api-1  | WHERE users.email = $1::VARCHAR AND users.tenant_id = $2::UUID AND users.deleted_at IS NULL
+api-1  | 2026-02-22 05:01:59,191 INFO sqlalchemy.engine.Engine [generated in 0.00011s] ('user1@test.com', UUID('a5917ca2-040a-4a77-842a-b179f8cfa7bf'))
+api-1  | 2026-02-22 05:01:59,270 INFO sqlalchemy.engine.Engine INSERT INTO users (email, password_hash, first_name, last_name, role, is_active, last_login, id, tenant_id, deleted_at) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::user_role, $6::BOOLEAN, $7::TIMESTAMP WITH TIME ZONE, $8::UUID, $9::UUID, $10::TIMESTAMP WITH TIME ZONE) RETURNING users.created_at, users.updated_at
+api-1  | 2026-02-22 05:01:59,270 INFO sqlalchemy.engine.Engine [cached since 20.71s ago] ('user1@test.com', '$argon2id$v=19$m=65536,t=3,p=4$jBFCKGXsfa8VQkjJOadUSg$nsa+/MKG+7oj/ZbEkB7THWcMsKUob9HDvzNQWZ5Klus', 'User', 'One', 'customer', True, None, UUID('8e9d7694-8cb6-4959-bb71-19e083fd7d63'), UUID('a5917ca2-040a-4a77-842a-b179f8cfa7bf'), None)
+api-1  | 2026-02-22 05:01:59,272 INFO sqlalchemy.engine.Engine COMMIT
+api-1  | 2026-02-22 05:01:59,274 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+api-1  | 2026-02-22 05:01:59,274 INFO sqlalchemy.engine.Engine SELECT users.email, users.password_hash, users.first_name, users.last_name, users.role, users.is_active, users.last_login, users.id, users.tenant_id, users.created_at, users.updated_at, users.deleted_at 
+api-1  | FROM users 
+api-1  | WHERE users.id = $1::UUID
+api-1  | 2026-02-22 05:01:59,274 INFO sqlalchemy.engine.Engine [cached since 20.7s ago] (UUID('8e9d7694-8cb6-4959-bb71-19e083fd7d63'),)
+api-1  | INFO:     192.168.65.1:37700 - "POST /api/v1/auth/register HTTP/1.1" 201 Created
+api-1  | 2026-02-22 05:01:59,275 INFO sqlalchemy.engine.Engine COMMIT
+api-1  | 2026-02-22 05:01:59,291 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+api-1  | 2026-02-22 05:01:59,292 INFO sqlalchemy.engine.Engine SELECT tenants.name, tenants.slug, tenants.domain, tenants.logo_url, tenants.status, tenants.plan, tenants.id, tenants.created_at, tenants.updated_at, tenants.deleted_at 
+api-1  | FROM tenants 
+api-1  | WHERE tenants.slug = $1::VARCHAR AND tenants.deleted_at IS NULL
+api-1  | 2026-02-22 05:01:59,292 INFO sqlalchemy.engine.Engine [cached since 0.1047s ago] ('demo',)
+api-1  | 2026-02-22 05:01:59,292 INFO sqlalchemy.engine.Engine SELECT users.email, users.password_hash, users.first_name, users.last_name, users.role, users.is_active, users.last_login, users.id, users.tenant_id, users.created_at, users.updated_at, users.deleted_at 
+api-1  | FROM users 
+api-1  | WHERE users.email = $1::VARCHAR AND users.tenant_id = $2::UUID AND users.deleted_at IS NULL
+api-1  | 2026-02-22 05:01:59,292 INFO sqlalchemy.engine.Engine [cached since 0.1011s ago] ('admin@test.com', UUID('a5917ca2-040a-4a77-842a-b179f8cfa7bf'))
+api-1  | 2026-02-22 05:01:59,373 INFO sqlalchemy.engine.Engine UPDATE users SET last_login=$1::TIMESTAMP WITH TIME ZONE, updated_at=now() WHERE users.id = $2::UUID
+api-1  | 2026-02-22 05:01:59,373 INFO sqlalchemy.engine.Engine [generated in 0.00009s] (datetime.datetime(2026, 2, 22, 5, 1, 59, 372208, tzinfo=datetime.timezone.utc), UUID('6dfa0f58-5436-4314-8fd8-bf723941a50d'))
+api-1  | 2026-02-22 05:01:59,374 INFO sqlalchemy.engine.Engine COMMIT
+api-1  | INFO:     192.168.65.1:26663 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:59406 - "GET /health HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:52250 - "GET /health HTTP/1.1" 200 OK
+
+=== openapi auth+tenants ===
+/api/v1/auth/login => post
+/api/v1/auth/logout => post
+/api/v1/auth/me => get
+/api/v1/auth/password-reset => post
+/api/v1/auth/password-reset/confirm => post
+/api/v1/auth/refresh => post
+/api/v1/auth/register => post
+/api/v1/tenants/current => get,patch
+/api/v1/tenants/current/settings => get,patch
+/api/v1/tenants/onboard => post
+
+=== postgres env ===
+POSTGRES_PASSWORD=servicedesk
+POSTGRES_DB=servicedesk
+POSTGRES_USER=servicedesk
+
+DBUSER=servicedesk DBNAME=servicedesk
+
+=== tables ===
+                    List of relations
+ Schema |           Name           | Type  |    Owner    
+--------+--------------------------+-------+-------------
+ public | alembic_version          | table | servicedesk
+ public | email_templates          | table | servicedesk
+ public | kb_article_versions      | table | servicedesk
+ public | kb_articles              | table | servicedesk
+ public | kb_categories            | table | servicedesk
+ public | kb_embeddings            | table | servicedesk
+ public | notification_preferences | table | servicedesk
+ public | notifications            | table | servicedesk
+ public | sla_instances            | table | servicedesk
+ public | sla_policies             | table | servicedesk
+ public | tenant_settings          | table | servicedesk
+ public | tenants                  | table | servicedesk
+ public | ticket_activities        | table | servicedesk
+ public | ticket_comments          | table | servicedesk
+ public | tickets                  | table | servicedesk
+ public | users                    | table | servicedesk
+(16 rows)
+
+
+=== counts ===
+ tenants 
+---------
+       1
+(1 row)
+
+ users 
+-------
+     2
+(1 row)
+
+
+=== tenants ===
+                  id                  | slug |    name     | status 
+--------------------------------------+------+-------------+--------
+ a5917ca2-040a-4a77-842a-b179f8cfa7bf | demo | Demo Tenant | active
+(1 row)
+
+
+=== alembic_version ===
+  version_num  
+---------------
+ 007_create_kb
+(1 row)
+
+

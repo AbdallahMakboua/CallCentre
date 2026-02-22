@@ -5,10 +5,10 @@ from uuid import UUID
 from sqlalchemy import ForeignKey, String, Integer, Boolean, Numeric, JSON, Enum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base
+from app.models.base import Base, UUIDMixin, TimestampMixin
 
 
-class Subscription(Base):
+class Subscription(UUIDMixin, TimestampMixin, Base):
     __tablename__ = "subscriptions"
 
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), nullable=False)
@@ -29,7 +29,7 @@ class Subscription(Base):
     invoices: Mapped[List["Invoice"]] = relationship(back_populates="subscription")
 
 
-class Invoice(Base):
+class Invoice(UUIDMixin, TimestampMixin, Base):
     __tablename__ = "invoices"
 
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), nullable=False)
@@ -50,7 +50,7 @@ class Invoice(Base):
     subscription: Mapped["Subscription"] = relationship(back_populates="invoices")
 
 
-class UsageRecord(Base):
+class UsageRecord(UUIDMixin, TimestampMixin, Base):
     __tablename__ = "usage_records"
 
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id"), nullable=False)

@@ -1,9 +1,13 @@
 """FastAPI application factory."""
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.middleware.tenant import TenantMiddleware
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="IT ServiceDesk API",
@@ -41,24 +45,27 @@ async def ready():
 # Routers are imported here; stub routers from modules are empty APIRouters
 # that produce no routes until implemented in later tasks.
 
-from app.modules.auth.router import router as auth_router  # noqa: E402
-from app.modules.tenants.router import router as tenants_router  # noqa: E402
-from app.modules.tickets.router import router as tickets_router  # noqa: E402
-from app.modules.ai.router import router as ai_router  # noqa: E402
-from app.modules.kb.router import router as kb_router  # noqa: E402
-from app.modules.sla.router import router as sla_router  # noqa: E402
-from app.modules.billing.router import router as billing_router  # noqa: E402
-from app.modules.notifications.router import router as notifications_router  # noqa: E402
-from app.modules.dashboard.router import router as dashboard_router  # noqa: E402
-
 API_PREFIX = "/api/v1"
 
-app.include_router(auth_router, prefix=API_PREFIX)
-app.include_router(tenants_router, prefix=API_PREFIX)
-app.include_router(tickets_router, prefix=API_PREFIX)
-app.include_router(ai_router, prefix=API_PREFIX)
-app.include_router(kb_router, prefix=API_PREFIX)
-app.include_router(sla_router, prefix=API_PREFIX)
-app.include_router(billing_router, prefix=API_PREFIX)
-app.include_router(notifications_router, prefix=API_PREFIX)
-app.include_router(dashboard_router, prefix=API_PREFIX)
+
+def _safe_include_router(module_path: str, attr: str = "router", **kwargs):
+    """Import and include a router, skipping if module has unresolved deps."""
+    try:
+        import importlib
+        mod = importlib.import_module(module_path)
+        router = getattr(mod, attr)
+        app.include_router(router, prefix=API_PREFIX, **kwargs)
+        logger.info("Loaded router: %s", module_path)
+    except Exception as exc:
+        logger.warning("Skipping router %s: %s", module_path, exc)
+
+
+_safe_include_router("app.modules.auth.router")
+_safe_include_router("app.modules.tenants.router")
+_safe_include_router("app.modules.tickets.router")
+_safe_include_router("app.modules.sla.router")
+_safe_include_router("app.modules.notifications.router")
+_safe_include_router("app.modules.dashboard.router")
+_safe_include_router("app.modules.kb.router")
+_safe_include_router("app.modules.ai.router")
+_safe_include_router("app.modules.billing.router")

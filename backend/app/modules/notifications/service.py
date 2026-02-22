@@ -118,7 +118,7 @@ class NotificationService:
                     type=notification_type,
                     title=title,
                     message=message,
-                    metadata=metadata or {},
+                    metadata_=metadata or {},
                 )
                 self.db.add(notification)
                 await self.db.flush()
@@ -140,7 +140,7 @@ class NotificationService:
                         type=notification_type,
                         title=title,
                         message=message,
-                        metadata=metadata or {},
+                        metadata_=metadata or {},
                         read_at=datetime.utcnow(),  # Mark as read since not showing in-app
                     )
                     self.db.add(notification)

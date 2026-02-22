@@ -8,8 +8,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-revision = "003"
-down_revision = "002"
+revision = "003_create_users"
+down_revision = "002_enable_rls"
 branch_labels = None
 depends_on = None
 
@@ -30,7 +30,7 @@ def upgrade() -> None:
         sa.Column("password_hash", sa.String(255), nullable=False),
         sa.Column("first_name", sa.String(100), nullable=False),
         sa.Column("last_name", sa.String(100), nullable=False),
-        sa.Column("role", sa.Enum("admin", "agent", "customer", "ai_bot", name="user_role"), nullable=False, server_default="customer"),
+        sa.Column("role", postgresql.ENUM("admin", "agent", "customer", "ai_bot", name="user_role", create_type=False), nullable=False, server_default="customer"),
         sa.Column("is_active", sa.Boolean(), nullable=False, server_default="true"),
         sa.Column("last_login", sa.DateTime(timezone=True), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("NOW()"), nullable=False),

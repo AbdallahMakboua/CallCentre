@@ -4,18 +4,12 @@ import { useAuthStore } from '@/stores/authStore'
 
 export default function Login() {
   const navigate = useNavigate()
-  const { login, isLoading, error, isAuthenticated, clearError } = useAuthStore()
+  const { login, isLoading, error, clearError } = useAuthStore()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [tenantSlug, setTenantSlug] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/dashboard', { replace: true })
-    }
-  }, [isAuthenticated, navigate])
 
   useEffect(() => {
     return () => {

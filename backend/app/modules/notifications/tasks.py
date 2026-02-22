@@ -118,17 +118,17 @@ def build_email_context(
         "user": user,
         "tenant": tenant,
         "notification": notification,
-        "metadata": notification.metadata,
+        "metadata": notification.metadata_,
         "base_url": base_url,
         "settings": settings,
     }
     
     # Add notification-specific URLs
-    if "ticket_id" in notification.metadata:
-        context["ticket_url"] = f"{base_url}/tickets/{notification.metadata['ticket_id']}"
+    if "ticket_id" in notification.metadata_:
+        context["ticket_url"] = f"{base_url}/tickets/{notification.metadata_['ticket_id']}"
     
-    if "escalation_id" in notification.metadata:
-        context["escalation_url"] = f"{base_url}/escalations/{notification.metadata['escalation_id']}"
+    if "escalation_id" in notification.metadata_:
+        context["escalation_url"] = f"{base_url}/escalations/{notification.metadata_['escalation_id']}"
     
     if additional_context:
         context.update(additional_context)

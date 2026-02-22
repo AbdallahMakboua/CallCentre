@@ -110,7 +110,8 @@ class TenantService:
             await db.rollback()
             raise TenantSlugConflict(tenant_data.slug)
 
-        await db.refresh(tenant)
+        # Eager load settings relationship to avoid lazy-load serialization errors
+        await db.refresh(tenant, attribute_names=["settings"])
         await db.refresh(user)
         return tenant, user
 

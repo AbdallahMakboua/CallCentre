@@ -24,8 +24,10 @@ async def get_db(request: Request) -> AsyncGenerator[AsyncSession, None]:
                 request.state, "tenant_id", None
             )
             if tenant_id is not None:
+                # Use set_config() for proper parameterization
+                # set_config(setting_name, new_value, is_local)
                 await session.execute(
-                    text("SET LOCAL app.current_tenant_id = :tid"),
+                    text("SELECT set_config('app.current_tenant_id', :tid, true)"),
                     {"tid": str(tenant_id)},
                 )
             yield session
@@ -46,3 +48,7 @@ def get_tenant_id(request: Request) -> uuid.UUID:
             detail="Authentication required",
         )
     return tenant_id
+
+
+# Alias for backward compatibility
+get_current_tenant_id = get_tenant_id

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
+import api from '@/services/api'
 
 type PasswordStrength = 'weak' | 'fair' | 'strong'
 
@@ -25,7 +26,7 @@ const strengthConfig: Record<PasswordStrength, { label: string; color: string; w
 
 export default function Register() {
   const navigate = useNavigate()
-  const { register, isLoading, error, clearError } = useAuthStore()
+  const { clearError } = useAuthStore()
 
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
@@ -34,6 +35,8 @@ export default function Register() {
   const [tenantSlug, setTenantSlug] = useState('')
   const [agreeTerms, setAgreeTerms] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const strength = getPasswordStrength(password)
   const { label: strengthLabel, color: strengthColor, width: strengthWidth } = strengthConfig[strength]
@@ -62,14 +65,30 @@ export default function Register() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!validate()) return
+    
+    setIsLoading(true)
+    setError(null)
+    
     try {
-      await register({ email, password, first_name: firstName, last_name: lastName, tenant_slug: tenantSlug })
+      // Use onboard endpoint to create tenant + admin user
+      await api.post('/tenants/onboard', {
+        name: tenantSlug, // Using slug as name for simplicity
+        slug: tenantSlug,
+        plan: 'free',
+        email,
+        password,
+        first_name: firstName,
+        last_name: lastName,
+      })
       navigate('/login', {
         replace: true,
         state: { flash: 'Account created! Please log in.' },
       })
-    } catch {
-      // error is set in authStore
+    } catch (err: any) {
+      const message = err.response?.data?.detail || 'Registration failed'
+      setError(message)
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -193,7 +212,7 @@ export default function Register() {
                 htmlFor="reg-tenantSlug"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
               >
-                Workspace slug <span aria-hidden="true" className="text-danger">*</span>
+                Company name (workspace) <span aria-hidden="true" className="text-danger">*</span>
               </label>
               <input
                 id="reg-tenantSlug"
@@ -215,7 +234,7 @@ export default function Register() {
                 </p>
               ) : (
                 <p id="reg-tenantSlug-hint" className="mt-1 text-xs text-gray-400">
-                  Lowercase letters, numbers, and hyphens only
+                  This will be your workspace identifier (lowercase, numbers, hyphens)
                 </p>
               )}
             </div>

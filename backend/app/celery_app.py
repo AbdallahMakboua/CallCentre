@@ -8,8 +8,8 @@ celery_app = Celery(
     include=[
         "app.modules.notifications.tasks",
         "app.modules.sla.tasks",
-        "app.modules.ai.tasks",
         "app.modules.dashboard.tasks",
+        # "app.modules.ai.tasks",  # Phase 3: requires numpy/faiss/anthropic
     ],
 )
 

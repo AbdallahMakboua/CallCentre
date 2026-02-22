@@ -15,31 +15,35 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # Create ENUM types
-    ticket_status = postgresql.ENUM(
-        "open", "in_progress", "pending", "resolved", "closed",
-        name="ticket_status", create_type=False,
-    )
-    ticket_status.create(op.get_bind(), checkfirst=True)
-    
-    ticket_priority = postgresql.ENUM(
-        "low", "medium", "high", "urgent",
-        name="ticket_priority", create_type=False,
-    )
-    ticket_priority.create(op.get_bind(), checkfirst=True)
-    
-    ticket_source = postgresql.ENUM(
-        "web", "email", "api", "ai",
-        name="ticket_source", create_type=False,
-    )
-    ticket_source.create(op.get_bind(), checkfirst=True)
-    
-    activity_action = postgresql.ENUM(
-        "created", "status_changed", "priority_changed", "assigned", "unassigned",
-        "commented", "title_changed", "description_changed", "category_changed", "tags_changed",
-        name="activity_action", create_type=False,
-    )
-    activity_action.create(op.get_bind(), checkfirst=True)
+    # Create ENUM types using DO blocks for conditional creation
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE ticket_status AS ENUM ('open', 'in_progress', 'pending', 'resolved', 'closed');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE ticket_priority AS ENUM ('low', 'medium', 'high', 'urgent');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE ticket_source AS ENUM ('web', 'email', 'api', 'ai');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE activity_action AS ENUM ('created', 'status_changed', 'priority_changed', 'assigned', 'unassigned', 'commented', 'title_changed', 'description_changed', 'category_changed', 'tags_changed');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
 
     # Create tickets table
     op.create_table(
@@ -49,11 +53,11 @@ def upgrade() -> None:
         sa.Column("ticket_number", sa.Integer(), nullable=False),
         sa.Column("title", sa.String(500), nullable=False),
         sa.Column("description", sa.Text(), nullable=True),
-        sa.Column("status", sa.Enum("open", "in_progress", "pending", "resolved", "closed", name="ticket_status"), nullable=False, server_default="open"),
-        sa.Column("priority", sa.Enum("low", "medium", "high", "urgent", name="ticket_priority"), nullable=False, server_default="medium"),
+        sa.Column("status", postgresql.ENUM("open", "in_progress", "pending", "resolved", "closed", name="ticket_status", create_type=False), nullable=False, server_default="open"),
+        sa.Column("priority", postgresql.ENUM("low", "medium", "high", "urgent", name="ticket_priority", create_type=False), nullable=False, server_default="medium"),
         sa.Column("category", sa.String(100), nullable=True),
         sa.Column("tags", sa.ARRAY(sa.String()), nullable=False, server_default="{}"),
-        sa.Column("source", sa.Enum("web", "email", "api", "ai", name="ticket_source"), nullable=False, server_default="web"),
+        sa.Column("source", postgresql.ENUM("web", "email", "api", "ai", name="ticket_source", create_type=False), nullable=False, server_default="web"),
         sa.Column("requester_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("assignee_id", postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column("metadata", postgresql.JSONB(astext_type=sa.Text()), nullable=False, server_default="{}"),
@@ -94,7 +98,7 @@ def upgrade() -> None:
         sa.Column("tenant_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("ticket_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("actor_id", postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column("action", sa.Enum("created", "status_changed", "priority_changed", "assigned", "unassigned", "commented", "title_changed", "description_changed", "category_changed", "tags_changed", name="activity_action"), nullable=False),
+        sa.Column("action", postgresql.ENUM("created", "status_changed", "priority_changed", "assigned", "unassigned", "commented", "title_changed", "description_changed", "category_changed", "tags_changed", name="activity_action", create_type=False), nullable=False),
         sa.Column("old_value", sa.String(500), nullable=True),
         sa.Column("new_value", sa.String(500), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("NOW()"), nullable=False),

@@ -38,6 +38,7 @@ class NotificationResponse(NotificationBase):
     id: uuid.UUID
     user_id: uuid.UUID
     tenant_id: uuid.UUID
+    metadata: dict[str, Any] = Field(default_factory=dict, validation_alias="metadata_")
     read_at: Optional[datetime] = None
     email_sent: bool
     email_sent_at: Optional[datetime] = None
@@ -164,7 +165,7 @@ class EmailSendRequest(BaseModel):
     to_email: str
     to_name: str
     template_data: dict[str, Any] = Field(default_factory=dict)
-    priority: str = Field(default="normal", regex="^(high|normal|low)$")
+    priority: str = Field(default="normal", pattern="^(high|normal|low)$")
 
 
 class EmailSendResponse(BaseModel):

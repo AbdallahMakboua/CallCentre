@@ -3,7 +3,7 @@ import asyncio
 from typing import Dict
 
 from app.celery_app import celery_app
-from app.database import async_session_factory
+from app.database import AsyncSessionLocal as async_session_factory
 from app.modules.sla.service import SLAService
 
 

@@ -6,8 +6,8 @@ Create Date: 2026-01-01 00:01:00.000000
 """
 from alembic import op
 
-revision = "002"
-down_revision = "001"
+revision = "002_enable_rls"
+down_revision = "001_create_tenants"
 branch_labels = None
 depends_on = None
 

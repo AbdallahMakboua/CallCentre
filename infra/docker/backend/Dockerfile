@@ -26,7 +26,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
     "pydantic>=2.6.0" \
     "pydantic-settings>=2.2.0" \
     "python-jose[cryptography]" \
-    "passlib[bcrypt]" \
+    "passlib[argon2]" \
+    "argon2-cffi>=23.1.0" \
     "celery[redis]" \
     redis \
     httpx \
@@ -39,16 +40,22 @@ RUN pip install --no-cache-dir --upgrade pip && \
     prometheus-client \
     "sentry-sdk[fastapi]" \
     boto3 \
-    stripe
+    stripe \
+    flower
 
 # Copy backend source
 COPY backend/ .
 
-# Create non-root user
+# Set entrypoint as executable BEFORE creating user
+RUN chmod +x /app/entrypoint.sh
+
+# Create non-root user and change ownership
 RUN adduser --disabled-password --gecos "" appuser && \
     chown -R appuser:appuser /app
+
 USER appuser
 
+ENTRYPOINT ["/app/entrypoint.sh"]
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
 
 # ============================================================
@@ -76,7 +83,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
     "pydantic>=2.6.0" \
     "pydantic-settings>=2.2.0" \
     "python-jose[cryptography]" \
-    "passlib[bcrypt]" \
+    "passlib[argon2]" \
+    "argon2-cffi>=23.1.0" \
     "celery[redis]" \
     redis \
     httpx \
@@ -93,14 +101,19 @@ RUN pip install --no-cache-dir --upgrade pip && \
 
 COPY backend/ .
 
-# Create non-root user
+# Set entrypoint as executable BEFORE creating user
+RUN chmod +x /app/entrypoint.sh
+
+# Create non-root user and change ownership
 RUN adduser --disabled-password --gecos "" appuser && \
     chown -R appuser:appuser /app
+
 USER appuser
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
+ENTRYPOINT ["/app/entrypoint.sh"]
 CMD ["gunicorn", "app.main:app", \
     "--worker-class", "uvicorn.workers.UvicornWorker", \
     "--workers", "4", \

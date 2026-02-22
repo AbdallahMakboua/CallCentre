@@ -17,16 +17,14 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # Create notification_type enum
-    notification_type = postgresql.ENUM(
-        'ticket_created', 'ticket_assigned', 'ticket_updated',
-        'ticket_commented', 'ticket_resolved', 'ticket_closed',
-        'sla_warning', 'sla_breached',
-        'escalation_new', 'escalation_assigned',
-        'ai_resolution', 'system_announcement',
-        name='notification_type',
-    )
-    notification_type.create(op.get_bind())
+    # Create notification_type enum using DO block for conditional creation
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE notification_type AS ENUM ('ticket_created', 'ticket_assigned', 'ticket_updated', 'ticket_commented', 'ticket_resolved', 'ticket_closed', 'sla_warning', 'sla_breached', 'escalation_new', 'escalation_assigned', 'ai_resolution', 'system_announcement');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
 
     # Create notifications table
     op.create_table(
@@ -34,10 +32,10 @@ def upgrade() -> None:
         sa.Column('id', postgresql.UUID(as_uuid=True), primary_key=True, default=sa.text('uuid_generate_v4()')),
         sa.Column('tenant_id', postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column('user_id', postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column('type', notification_type, nullable=False),
+        sa.Column('type', postgresql.ENUM('ticket_created', 'ticket_assigned', 'ticket_updated', 'ticket_commented', 'ticket_resolved', 'ticket_closed', 'sla_warning', 'sla_breached', 'escalation_new', 'escalation_assigned', 'ai_resolution', 'system_announcement', name='notification_type', create_type=False), nullable=False),
         sa.Column('title', sa.String(255), nullable=False),
         sa.Column('message', sa.Text(), nullable=False),
-        sa.Column('metadata', postgresql.JSONB(), nullable=False, server_default="'{}'::jsonb"),
+        sa.Column('metadata', postgresql.JSONB(), nullable=False, server_default=sa.text("'{}'::jsonb")),
         sa.Column('read_at', sa.DateTime(timezone=True), nullable=True),
         sa.Column('email_sent', sa.Boolean(), nullable=False, default=False),
         sa.Column('email_sent_at', sa.DateTime(timezone=True), nullable=True),
@@ -52,7 +50,7 @@ def upgrade() -> None:
         sa.Column('id', postgresql.UUID(as_uuid=True), primary_key=True, default=sa.text('uuid_generate_v4()')),
         sa.Column('tenant_id', postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column('user_id', postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column('notification_type', notification_type, nullable=False),
+        sa.Column('notification_type', postgresql.ENUM('ticket_created', 'ticket_assigned', 'ticket_updated', 'ticket_commented', 'ticket_resolved', 'ticket_closed', 'sla_warning', 'sla_breached', 'escalation_new', 'escalation_assigned', 'ai_resolution', 'system_announcement', name='notification_type', create_type=False), nullable=False),
         sa.Column('in_app', sa.Boolean(), nullable=False, default=True),
         sa.Column('email', sa.Boolean(), nullable=False, default=True),
         sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.text('now()')),
@@ -67,7 +65,7 @@ def upgrade() -> None:
         'email_templates',
         sa.Column('id', postgresql.UUID(as_uuid=True), primary_key=True, default=sa.text('uuid_generate_v4()')),
         sa.Column('tenant_id', postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column('notification_type', notification_type, nullable=False),
+        sa.Column('notification_type', postgresql.ENUM('ticket_created', 'ticket_assigned', 'ticket_updated', 'ticket_commented', 'ticket_resolved', 'ticket_closed', 'sla_warning', 'sla_breached', 'escalation_new', 'escalation_assigned', 'ai_resolution', 'system_announcement', name='notification_type', create_type=False), nullable=False),
         sa.Column('subject_template', sa.String(255), nullable=False),
         sa.Column('html_template', sa.Text(), nullable=False),
         sa.Column('text_template', sa.Text(), nullable=False),

@@ -45,3 +45,8 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+
+def get_settings() -> Settings:
+    """Return the global settings instance (used by AI/Phase 3 modules)."""
+    return settings

@@ -1,5 +1,6 @@
 """Async SQLAlchemy engine and session factory."""
 from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
@@ -42,20 +43,13 @@ async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
             await session.close()
 
 
-async def get_db(request: Request) -> AsyncGenerator[AsyncSession, None]:
-    """FastAPI dependency: yield an async DB session with tenant context."""
+@asynccontextmanager
+async def get_async_session() -> AsyncGenerator[AsyncSession, None]:
+    """Provide an async session as a context manager for non-request contexts."""
     async with AsyncSessionLocal() as session:
         try:
-            tenant_id: uuid.UUID | None = getattr(request.state, "tenant_id", None)
-            if tenant_id is not None:
-                await session.execute(
-                    text("SET LOCAL app.current_tenant_id = :tid"),
-                    {"tid": str(tenant_id)}
-                )
             yield session
             await session.commit()
         except Exception:
             await session.rollback()
             raise
-        finally:
-            await session.close()

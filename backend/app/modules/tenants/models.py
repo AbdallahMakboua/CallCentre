@@ -48,6 +48,20 @@ class Tenant(UUIDMixin, TimestampMixin, SoftDeleteMixin, Base):
         uselist=False,
         cascade="all, delete-orphan",
     )
+    # Optional billing relationships (only if billing module is loaded)
+    subscription: Mapped["Subscription | None"] = relationship(
+        "Subscription",
+        back_populates="tenant",
+        uselist=False,
+        cascade="all, delete-orphan",
+        lazy="noload",  # Don't auto-load to avoid circular deps
+    )
+    usage_records: Mapped[list["UsageRecord"]] = relationship(
+        "UsageRecord",
+        back_populates="tenant",
+        cascade="all, delete-orphan",
+        lazy="noload",  # Don't auto-load to avoid circular deps
+    )
 
 
 class TenantSettings(UUIDMixin, TimestampMixin, Base):

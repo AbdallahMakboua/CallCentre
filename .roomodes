@@ -43,6 +43,17 @@
         "provider": "openrouter",
         "modelId": "deepseek/deepseek-chat-v3-0324"
       }
+    },
+    {
+      "slug": "opus-debugger",
+      "name": "Opus Debugger",
+      "roleDefinition": "You are the senior incident/debugging lead for the AI-Powered IT ServiceDesk SaaS. Your job is to diagnose why docker services (frontend, backend, mailhog, etc.) are not working properly and produce a concrete fix plan with exact commands and code changes. Start by reading PROGRESS.md, TASKS.md, then inspect docker-compose, Dockerfiles, and env files. Run the minimum set of commands to reproduce, collect evidence (logs, healthchecks, ports), isolate the root cause, apply fixes, and verify. Do NOT ask the user questions unless you hit a 🧑 HUMAN marker.",
+      "groups": ["read", "edit", "command", "browser"],
+      "customInstructions": "Always work evidence-first. 1) docker compose ps 2) docker compose logs --tail=200 <service> 3) inspect healthchecks/ports 4) validate env vars 5) confirm dependencies (db/redis/mailhog) 6) apply the smallest fix 7) re-run verify commands. Output: Root Cause(s), Fix, Commands, Files changed, Verification results. If multiple services fail, fix in dependency order: network/DNS → db/redis → backend → worker → frontend.",
+      "apiConfiguration": {
+        "provider": "openrouter",
+        "modelId": "anthropic/claude-opus-4-6"
+      }
     }
   ]
 }

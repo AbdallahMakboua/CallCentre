@@ -27,8 +27,8 @@ def get_url() -> str:
     """Get DB URL from environment (overrides alembic.ini)."""
     import os
     url = os.getenv("DATABASE_URL", "")
-    # Alembic needs sync driver for migrations
-    return url.replace("postgresql+asyncpg://", "postgresql+psycopg2://")
+    # For async migrations, keep asyncpg driver
+    return url
 
 
 def run_migrations_offline() -> None:

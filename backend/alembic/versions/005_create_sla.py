@@ -15,12 +15,14 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # Create SLA priority ENUM type
-    sla_priority = postgresql.ENUM(
-        "urgent", "high", "medium", "low",
-        name="sla_priority", create_type=False,
-    )
-    sla_priority.create(op.get_bind(), checkfirst=True)
+    # Create SLA priority ENUM type using DO block for conditional creation
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE sla_priority AS ENUM ('urgent', 'high', 'medium', 'low');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
 
     # Create sla_policies table
     op.create_table(
@@ -29,7 +31,7 @@ def upgrade() -> None:
         sa.Column("tenant_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("name", sa.String(100), nullable=False),
         sa.Column("description", sa.String(500), nullable=True),
-        sa.Column("priority", sa.Enum("urgent", "high", "medium", "low", name="sla_priority"), nullable=False),
+        sa.Column("priority", postgresql.ENUM("urgent", "high", "medium", "low", name="sla_priority", create_type=False), nullable=False),
         sa.Column("response_time_minutes", sa.Integer(), nullable=False),
         sa.Column("resolution_time_minutes", sa.Integer(), nullable=False),
         sa.Column("business_hours_only", sa.Boolean(), nullable=False, server_default="false"),
@@ -101,7 +103,7 @@ def upgrade() -> None:
             t.id,
             'Urgent Priority SLA',
             'SLA for urgent priority tickets',
-            'urgent',
+            'urgent'::sla_priority,
             60,   -- 1 hour response
             240,  -- 4 hours resolution
             false
@@ -112,7 +114,7 @@ def upgrade() -> None:
             t.id,
             'High Priority SLA',
             'SLA for high priority tickets',
-            'high',
+            'high'::sla_priority,
             240,  -- 4 hours response
             480,  -- 8 hours resolution
             false
@@ -123,7 +125,7 @@ def upgrade() -> None:
             t.id,
             'Medium Priority SLA',
             'SLA for medium priority tickets',
-            'medium',
+            'medium'::sla_priority,
             480,  -- 8 hours response
             1440, -- 24 hours resolution
             false
@@ -134,7 +136,7 @@ def upgrade() -> None:
             t.id,
             'Low Priority SLA',
             'SLA for low priority tickets',
-            'low',
+            'low'::sla_priority,
             1440, -- 24 hours response
             4320, -- 72 hours resolution
             false

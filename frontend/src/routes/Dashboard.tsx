@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/atoms/Card'
 import { Skeleton } from '@/components/atoms/Skeleton'
+import { StatCard } from '@/components/molecules/StatCard'
+import { TrendChart } from '@/components/molecules/TrendChart'
+import { AgentLeaderboard } from '@/components/molecules/AgentLeaderboard'
 import api from '@/services/api'
 
 type DashboardSummary = {
@@ -23,7 +26,7 @@ type AgentPerformance = {
   avg_time: number
 }[]
 
-export function Dashboard() {
+export default function Dashboard() {
   const summaryQuery = useQuery({
     queryKey: ['dashboard', 'summary'],
     queryFn: () => api.get<DashboardSummary>('/dashboard/summary').then(res => res.data),

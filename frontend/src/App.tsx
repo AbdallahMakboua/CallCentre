@@ -12,6 +12,8 @@ import KnowledgeBase from '@/routes/KnowledgeBase'
 import AIChat from '@/routes/AIChat'
 import Billing from '@/routes/Billing'
 import Admin from '@/routes/Admin'
+import Profile from '@/routes/Profile'
+import Settings from '@/routes/Settings'
 
 // ── Spinner ─────────────────────────────────────────────────────────────────
 function FullPageSpinner() {
@@ -37,10 +39,28 @@ function FullPageSpinner() {
 
 // ── ProtectedRoute ───────────────────────────────────────────────────────────
 function ProtectedRoute() {
-  const { isAuthenticated, isLoading } = useAuthStore()
+  const { isAuthenticated, authInitialized } = useAuthStore()
 
-  if (isLoading) return <FullPageSpinner />
-  if (!isAuthenticated) return <Navigate to="/login" replace />
+  console.log('[GUARD] ProtectedRoute check:', {
+    authInitialized,
+    isAuthenticated,
+    hasToken: !!localStorage.getItem('access_token'),
+    tenant_slug: localStorage.getItem('tenant_slug')
+  })
+
+  // Wait for auth initialization before making routing decisions
+  if (!authInitialized) {
+    console.log('[GUARD] Auth not initialized yet, showing loading screen')
+    return <FullPageSpinner />
+  }
+
+  // Auth initialized - now we can safely check authentication
+  if (!isAuthenticated) {
+    console.log('[GUARD] Not authenticated, redirecting to login')
+    return <Navigate to="/login" replace />
+  }
+
+  console.log('[GUARD] Authenticated, rendering protected content')
   return <Outlet />
 }
 
@@ -73,6 +93,8 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="/tickets" element={<Tickets />} />
             <Route path="/kb" element={<KnowledgeBase />} />
             <Route path="/ai" element={<AIChat />} />

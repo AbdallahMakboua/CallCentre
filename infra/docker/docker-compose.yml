@@ -34,10 +34,14 @@ services:
       - ../../backend:/app
     env_file:
       - .env.dev
+    environment:
+      - SKIP_MIGRATIONS=true
     depends_on:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      api:
         condition: service_healthy
     networks:
       - servicedesk-net
@@ -52,8 +56,12 @@ services:
       - ../../backend:/app
     env_file:
       - .env.dev
+    environment:
+      - SKIP_MIGRATIONS=true
     depends_on:
       redis:
+        condition: service_healthy
+      api:
         condition: service_healthy
     networks:
       - servicedesk-net
@@ -68,8 +76,12 @@ services:
       - "5555:5555"
     env_file:
       - .env.dev
+    environment:
+      - SKIP_MIGRATIONS=true
     depends_on:
       redis:
+        condition: service_healthy
+      api:
         condition: service_healthy
     networks:
       - servicedesk-net
@@ -86,6 +98,9 @@ services:
       - /app/node_modules
     environment:
       - VITE_API_URL=http://localhost:8000
+      - VITE_API_PROXY_TARGET=http://api:8000
+    depends_on:
+      - api
     networks:
       - servicedesk-net
 

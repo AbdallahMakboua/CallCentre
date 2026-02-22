@@ -15,12 +15,14 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # Create ENUM type
-    kb_article_status = postgresql.ENUM(
-        "draft", "published", "archived",
-        name="kb_article_status", create_type=False,
-    )
-    kb_article_status.create(op.get_bind(), checkfirst=True)
+    # Create ENUM type using DO block for conditional creation
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE kb_article_status AS ENUM ('draft', 'published', 'archived');
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
 
     # Create kb_categories table
     op.create_table(
@@ -51,7 +53,7 @@ def upgrade() -> None:
         sa.Column("slug", sa.String(500), nullable=False),
         sa.Column("content", sa.Text(), nullable=False),
         sa.Column("content_html", sa.Text(), nullable=True),
-        sa.Column("status", sa.Enum("draft", "published", "archived", name="kb_article_status"), nullable=False, server_default="draft"),
+        sa.Column("status", postgresql.ENUM("draft", "published", "archived", name="kb_article_status", create_type=False), nullable=False, server_default="draft"),
         sa.Column("author_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("tags", sa.ARRAY(sa.String()), nullable=False, server_default="{}"),
         sa.Column("view_count", sa.Integer(), nullable=False, server_default="0"),

@@ -135,7 +135,8 @@ class AuthService:
             is_active=True,
         )
         self.db.add(user)
-        await self.db.flush()  # get ID without committing
+        await self.db.commit()
+        await self.db.refresh(user)
         return user
 
     async def login(
@@ -156,7 +157,7 @@ class AuthService:
 
         # Update last_login
         user.last_login = datetime.now(UTC)
-        await self.db.flush()
+        await self.db.commit()
 
         return LoginResponse(
             access_token=access,
